@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Crowdpulse — el pulso de tu audiencia, en vivo</title>
+<meta name="description" content="Salas en vivo para demos y pitches: reacciones, presencia y votaciones en tiempo real con Supabase." />
+<style>
+  :root{--bg:#0b0f0e;--card:#121a18;--line:#1f2b28;--ink:#e8f5f1;--mut:#8aa39c;--acc:#3ecf8e;--acc2:#7c5cff;--warn:#ffb020}
+  *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  a{color:var(--acc)}button{font:inherit;cursor:pointer}
+  .wrap{max-width:1100px;margin:0 auto;padding:20px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;letter-spacing:-.02em}
+  .dot{width:14px;height:14px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 0 rgba(62,207,142,.6);animation:p 1.6s infinite}
+  @keyframes p{70%{box-shadow:0 0 0 14px rgba(62,207,142,0)}100%{box-shadow:0 0 0 0 rgba(62,207,142,0)}}
+  .pill{font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
+  .pill.live{border-color:var(--acc);color:var(--acc)} .pill.demo{border-color:var(--warn);color:var(--warn)}
+  .hero{padding:40px 0 20px}.hero h1{font-size:clamp(30px,5vw,54px);line-height:1.05;margin:0 0 12px;letter-spacing:-.03em}
+  .hero p{color:var(--mut);max-width:640px;margin:0 0 20px}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  input{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:12px 14px;font:inherit;min-width:0}
+  .btn{background:var(--acc);color:#04130c;border:0;border-radius:12px;padding:12px 18px;font-weight:700}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  .grid{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}@media(max-width:820px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;position:relative;overflow:hidden}
+  .card h3{margin:0 0 10px;font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+  .stage{height:300px}
+  .big{font-size:64px;font-weight:800;letter-spacing:-.04em;line-height:1}
+  .floaty{position:absolute;bottom:0;font-size:34px;pointer-events:none;animation:up 2.6s ease-out forwards}
+  @keyframes up{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translateY(-280px) scale(1.2);opacity:0}}
+  .reacts{display:flex;gap:8px;flex-wrap:wrap}.reacts button{font-size:30px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px;transition:transform .08s}
+  .reacts button:active{transform:scale(.9)}
+  .bar{height:12px;background:#0e1513;border-radius:99px;overflow:hidden;margin:6px 0 12px}.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .4s}
+  .opt{display:flex;justify-content:space-between;gap:8px}.opt button{background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:6px 10px}
+  .opt button.on{border-color:var(--acc);color:var(--acc)}
+  .meter{display:flex;align-items:flex-end;gap:3px;height:70px}.meter i{flex:1;background:var(--acc);opacity:.85;border-radius:3px 3px 0 0;transition:height .3s}
+  .qs li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}.qs li:last-child{border:0}
+  .qs ul{list-style:none;margin:0;padding:0;max-height:220px;overflow:auto}
+  .muted{color:var(--mut);font-size:13px}.hide{display:none!important}
+  #qr{background:#fff;border-radius:12px;padding:8px;width:148px;height:148px}
+  footer{color:var(--mut);font-size:13px;padding:30px 0}
+  .feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:26px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><span class="dot"></span>Crowdpulse</div>
+    <div class="row"><span id="mode" class="pill">…</span><span id="roomPill" class="pill hide"></span></div>
+  </header>
+
+  <!-- LANDING -->
+  <section id="landing" class="hero">
+    <h1>El pulso de tu audiencia,<br/>en vivo y sin apps.</h1>
+    <p>Para demos, pitches y clases: tu público escanea un QR y reacciona, vota y pregunta en tiempo real.
+      Tú ves la energía de la sala segundo a segundo. Funciona con <b>Supabase Realtime</b> (Broadcast + Presence) y <b>Postgres</b> con RLS.</p>
+    <div class="row">
+      <button class="btn" id="create">Crear sala</button>
+      <input id="code" placeholder="Código (ej. K7Q2)" maxlength="6" style="width:170px;text-transform:uppercase" />
+      <button class="btn ghost" id="join">Unirme</button>
+    </div>
+    <div class="feat">
+      <div class="card"><h3>⚡ Reacciones</h3>Emojis que flotan en pantalla del presentador, vía Broadcast (sin escribir en BD).</div>
+      <div class="card"><h3>👥 Presencia</h3>Contador de personas conectadas con Realtime Presence.</div>
+      <div class="card"><h3>📊 Encuestas</h3>Votos persistidos en Postgres, un voto por persona (único por sala).</div>
+      <div class="card"><h3>❓ Preguntas</h3>Preguntas de la audiencia con votos a favor; las más votadas suben.</div>
+    </div>
+  </section>
+
+  <!-- ROOM -->
+  <section id="room" class="hide" style="padding-top:20px">
+    <div class="grid">
+      <div class="card stage" id="stage">
+        <h3>Energía de la sala</h3>
+        <div class="row" style="align-items:flex-end;gap:28px">
+          <div><div class="big" id="present">1</div><div class="muted">conectados</div></div>
+          <div><div class="big" id="rpm">0</div><div class="muted">reacciones / min</div></div>
+          <div><div class="big" id="total">0</div><div class="muted">reacciones totales</div></div>
+        </div>
+        <div class="meter" id="meter" style="margin-top:18px"></div>
+      </div>
+      <div class="card" style="display:flex;gap:14px;align-items:center">
+        <canvas id="qr" width="132" height="132" aria-label="QR para unirse"></canvas>
+        <div style="min-width:0"><h3>Únete</h3><div class="big" id="roomCode" style="font-size:44px"></div>
+          <div class="muted" id="link" style="word-break:break-all"></div>
+          <button class="btn ghost" id="copy" style="margin-top:8px;padding:6px 12px">Copiar link</button></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px"><h3>Reacciona</h3>
+      <div class="reacts" id="reacts"></div></div>
+
+    <div class="grid" style="margin-top:16px">
+      <div class="card"><h3>Encuesta en vivo</h3>
+        <div id="poll"></div>
+        <div class="row" style="margin-top:10px"><input id="pq" placeholder="Nueva pregunta (presentador)" style="flex:1" />
+          <input id="po" placeholder="Opciones separadas por coma" style="flex:1" /><button class="btn" id="pnew">Lanzar</button></div>
+      </div>
+      <div class="card qs"><h3>Preguntas de la audiencia</h3>
+        <ul id="qs"></ul>
+        <div class="row" style="margin-top:10px"><input id="qin" placeholder="Escribe tu pregunta…" style="flex:1" maxlength="200" /><button class="btn" id="qsend">Enviar</button></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>Crowdpulse · Open source (MIT) · Construido con Supabase Realtime + Postgres. <span id="hint"></span></footer>
+</div>
+
+<script type="module">
+// ---------- Config: pon tus credenciales públicas (anon) aquí o en ?url=&key= ----------
+const qs = new URLSearchParams(location.search)
+const SUPABASE_URL = qs.get('url') || localStorage.getItem('cp_url') || window.CROWDPULSE_URL || ''
+const SUPABASE_ANON = qs.get('key') || localStorage.getItem('cp_key') || window.CROWDPULSE_KEY || ''
+if (qs.get('url')) localStorage.setItem('cp_url', qs.get('url'))
+if (qs.get('key')) localStorage.setItem('cp_key', qs.get('key'))
+
+const EMOJIS = ['🔥','👏','🤯','❤️','😂','🚀']
+const me = localStorage.getItem('cp_me') || crypto.randomUUID(); localStorage.setItem('cp_me', me)
+const $ = (id) => document.getElementById(id)
+
+// ---------- Transporte: Supabase si hay credenciales, si no BroadcastChannel (demo local) ----------
+let sb = null
+if (SUPABASE_URL && SUPABASE_ANON) {
+  try {
+    const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2')
+    sb = createClient(SUPABASE_URL, SUPABASE_ANON)
+  } catch (e) { console.warn('Supabase no disponible, modo demo', e) }
+}
+$('mode').textContent = sb ? 'LIVE · Supabase' : 'DEMO local (abre otra pestaña)'
+$('mode').className = 'pill ' + (sb ? 'live' : 'demo')
+if (!sb) $('hint').textContent = 'Modo demo: sin backend, sincroniza pestañas del mismo navegador. Añade ?url=…&key=… para Supabase.'
+
+function makeRoom(code, handlers) {
+  if (sb) {
+    const ch = sb.channel('room:' + code, { config: { broadcast: { self: true }, presence: { key: me } } })
+    ch.on('broadcast', { event: 'react' }, ({ payload }) => handlers.react(payload))
+      .on('broadcast', { event: 'sync' }, () => handlers.reload())
+      .on('presence', { event: 'sync' }, () => handlers.presence(Object.keys(ch.presenceState()).length))
+      .subscribe(async (s) => { if (s === 'SUBSCRIBED') await ch.track({ at: Date.now() }) })
+    return { send: (event, payload) => ch.send({ type: 'broadcast', event, payload }) }
+  }
+  const bc = new BroadcastChannel('cp:' + code)
+  const peers = new Map([[me, Date.now()]])
+  bc.onmessage = ({ data }) => {
+    if (data.event === 'react') handlers.react(data.payload)
+    if (data.event === 'sync') handlers.reload()
+    if (data.event === 'ping') { peers.set(data.payload, Date.now()) }
+  }
+  setInterval(() => {
+    bc.postMessage({ event: 'ping', payload: me }); peers.set(me, Date.now())
+    for (const [k, t] of peers) if (Date.now() - t > 5000) peers.delete(k)
+    handlers.presence(peers.size)
+  }, 1500)
+  return { send: (event, payload) => { bc.postMessage({ event, payload }); if (event === 'react') handlers.react(payload); if (event === 'sync') handlers.reload() } }
+}
+
+// ---------- Datos persistentes: Postgres (Supabase) o localStorage ----------
+const store = {
+  async get(code) {
+    if (sb) {
+      const [{ data: polls }, { data: votes }, { data: qsx }, { data: up }] = await Promise.all([
+        sb.from('polls').select('*').eq('room', code).order('created_at', { ascending: false }).limit(1),
+        sb.from('votes').select('poll_id,option,voter').eq('room', code),
+        sb.from('questions').select('*').eq('room', code),
+        sb.from('upvotes').select('question_id,voter').eq('room', code),
+      ])
+      return { poll: polls?.[0] || null, votes: votes || [], questions: qsx || [], upvotes: up || [] }
+    }
+    return JSON.parse(localStorage.getItem('cp_room_' + code) || '{"poll":null,"votes":[],"questions":[],"upvotes":[]}')
+  },
+  async mutate(code, fn, remote) {
+    if (sb) { const { error } = await remote(); if (error && error.code !== '23505') alert(error.message); return }
+    const s = await store.get(code); fn(s); localStorage.setItem('cp_room_' + code, JSON.stringify(s))
+  },
+}
+
+// ---------- UI ----------
+const code0 = (qs.get('r') || '').toUpperCase()
+$('create').onclick = () => go(Math.random().toString(36).slice(2, 6).toUpperCase())
+$('join').onclick = () => { const c = $('code').value.trim().toUpperCase(); if (c) go(c) }
+if (code0) start(code0)
+
+function go(code) { const u = new URL(location.href); u.searchParams.set('r', code); location.href = u.toString() }
+
+async function start(code) {
+  $('landing').classList.add('hide'); $('room').classList.remove('hide')
+  $('roomPill').textContent = 'Sala ' + code; $('roomPill').classList.remove('hide')
+  $('roomCode').textContent = code
+  const share = new URL(location.href); share.searchParams.delete('key'); share.searchParams.delete('url')
+  if (sb) { share.searchParams.set('url', SUPABASE_URL); share.searchParams.set('key', SUPABASE_ANON) }
+  $('link').textContent = share.toString()
+  $('copy').onclick = () => navigator.clipboard?.writeText(share.toString())
+  drawQR(share.toString())
+
+  const times = []; let total = 0
+  const bins = Array.from({ length: 30 }, () => 0)
+  $('meter').innerHTML = bins.map(() => '<i style="height:2%"></i>').join('')
+  setInterval(() => { bins.shift(); bins.push(0); paintMeter() }, 1000)
+  function paintMeter() { const m = Math.max(5, ...bins); [...$('meter').children].forEach((el, i) => el.style.height = (2 + bins[i] / m * 98) + '%') }
+
+  const room = makeRoom(code, {
+    react: ({ e }) => {
+      if (!EMOJIS.includes(e)) return
+      total++; times.push(Date.now()); bins[bins.length - 1]++; paintMeter()
+      $('total').textContent = total
+      const f = document.createElement('span'); f.className = 'floaty'; f.textContent = e
+      f.style.left = (5 + Math.random() * 85) + '%'; $('stage').appendChild(f); setTimeout(() => f.remove(), 2700)
+    },
+    presence: (n) => $('present').textContent = n,
+    reload: () => render(),
+  })
+  setInterval(() => { const c = Date.now() - 60000; while (times.length && times[0] < c) times.shift(); $('rpm').textContent = times.length }, 1000)
+
+  let last = 0
+  $('reacts').innerHTML = EMOJIS.map((e) => `<button aria-label="Reaccionar ${e}">${e}</button>`).join('')
+  ;[...$('reacts').children].forEach((b, i) => b.onclick = () => { if (Date.now() - last < 120) return; last = Date.now(); room.send('react', { e: EMOJIS[i] }) })
+
+  $('pnew').onclick = async () => {
+    const q = $('pq').value.trim(); const options = $('po').value.split(',').map((s) => s.trim()).filter(Boolean).slice(0, 6)
+    if (!q || options.length < 2) return alert('Pregunta + al menos 2 opciones')
+    const poll = { id: crypto.randomUUID(), room: code, question: q, options, created_at: new Date().toISOString() }
+    await store.mutate(code, (s) => { s.poll = poll; s.votes = [] }, () => sb.from('polls').insert(poll))
+    $('pq').value = $('po').value = ''; room.send('sync', {})
+  }
+  $('qsend').onclick = async () => {
+    const t = $('qin').value.trim(); if (!t) return
+    const q = { id: crypto.randomUUID(), room: code, body: t.slice(0, 200), created_at: new Date().toISOString() }
+    await store.mutate(code, (s) => s.questions.push(q), () => sb.from('questions').insert(q))
+    $('qin').value = ''; room.send('sync', {})
+  }
+
+  async function render() {
+    const s = await store.get(code)
+    const p = s.poll
+    if (!p) $('poll').innerHTML = '<p class="muted">Aún no hay encuesta. El presentador puede lanzar una abajo.</p>'
+    else {
+      const vs = s.votes.filter((v) => v.poll_id === p.id); const mine = vs.find((v) => v.voter === me)
+      const n = vs.length || 1
+      $('poll').innerHTML = `<b>${esc(p.question)}</b><div class="muted">${vs.length} votos · 1 voto por persona</div>` +
+        p.options.map((o, i) => { const c = vs.filter((v) => v.option === i).length
+          return `<div class="opt" style="margin-top:8px"><span>${esc(o)}</span><span>${Math.round(c / n * 100)}% <button data-i="${i}" class="${mine?.option === i ? 'on' : ''}" ${mine ? 'disabled' : ''}>Votar</button></span></div><div class="bar"><i style="width:${c / n * 100}%"></i></div>` }).join('')
+      $('poll').querySelectorAll('button[data-i]').forEach((b) => b.onclick = async () => {
+        const v = { poll_id: p.id, room: code, option: Number(b.dataset.i), voter: me }
+        await store.mutate(code, (s2) => { if (!s2.votes.some((x) => x.voter === me && x.poll_id === p.id)) s2.votes.push(v) }, () => sb.from('votes').insert(v))
+        room.send('sync', {})
+      })
+    }
+    const score = (q) => s.upvotes.filter((u) => u.question_id === q.id).length
+    const list = [...s.questions].sort((a, b) => score(b) - score(a) || a.created_at.localeCompare(b.created_at))
+    $('qs').innerHTML = list.length ? list.map((q) => { const did = s.upvotes.some((u) => u.question_id === q.id && u.voter === me)
+      return `<li><span>${esc(q.body)}</span><button class="btn ghost" style="padding:4px 10px" data-q="${q.id}" ${did ? 'disabled' : ''}>▲ ${score(q)}</button></li>` }).join('')
+      : '<li class="muted">Sin preguntas todavía.</li>'
+    $('qs').querySelectorAll('button[data-q]').forEach((b) => b.onclick = async () => {
+      const u = { question_id: b.dataset.q, room: code, voter: me }
+      await store.mutate(code, (s2) => { if (!s2.upvotes.some((x) => x.voter === me && x.question_id === u.question_id)) s2.upvotes.push(u) }, () => sb.from('upvotes').insert(u))
+      room.send('sync', {})
+    })
+  }
+  render()
+  if (!sb) addEventListener('storage', (e) => { if (e.key === 'cp_room_' + code) render() })
+}
+
+function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])) }
+
+async function drawQR(text) {
+  try {
+    const { default: QRCode } = await import('https://esm.sh/qrcode@1.5.4')
+    await QRCode.toCanvas($('qr'), text, { width: 132, margin: 0 })
+  } catch { $('qr').replaceWith(Object.assign(document.createElement('div'), { className: 'muted', textContent: 'QR no disponible offline: usa el link.' })) }
+}
+</script>
+</body>
+</html>
