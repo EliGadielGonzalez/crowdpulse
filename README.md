@@ -23,6 +23,9 @@
 
 Local: `python3 -m http.server` en esta carpeta y abre `http://localhost:8000`.
 
+## Investigación y entrega
+Ver [HACKATHON.md](HACKATHON.md): ganadores anteriores, criterios, checklist y guion del video.
+
 ## Por qué gana
 - **Demo de 30 s irresistible:** los jueces escanean el QR y sus reacciones aparecen en la pantalla del pitch.
 - **Usa 3 piezas de Supabase de verdad** (Broadcast, Presence, Postgres+RLS), cada una donde tiene sentido.
