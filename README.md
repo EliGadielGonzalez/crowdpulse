@@ -3,7 +3,7 @@
 **Salas en vivo para demos, pitches y clases.** Tu público escanea un QR (sin instalar nada) y **reacciona, vota y pregunta en tiempo real**; el presentador ve la energía de la sala segundo a segundo.
 
 **Demo en vivo:** https://eligadielgonzalez.github.io/crowdpulse/  
-(sin credenciales corre en *modo demo local*: abre 2 pestañas y verás la sincronización. Con Supabase pasa a modo **LIVE** multi-dispositivo).
+Corre en modo **LIVE** contra un proyecto Supabase real (Realtime + Postgres + RLS): abre la sala en la pantalla y entra desde el teléfono con el QR.
 
 ## Cómo usa Supabase
 | Función | Supabase | Por qué |

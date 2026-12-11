@@ -107,6 +107,12 @@
   <footer>Crowdpulse · Open source (MIT) · Construido con Supabase Realtime + Postgres. <span id="hint"></span></footer>
 </div>
 
+<script>
+  // Proyecto Supabase público de Crowdpulse. La clave anon es pública por diseño;
+  // la seguridad la da RLS (solo SELECT/INSERT, sin UPDATE/DELETE).
+  window.CROWDPULSE_URL = 'https://briqxkqbpiwfdbwxlgbd.supabase.co'
+  window.CROWDPULSE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJyaXF4a3FicGl3ZmRid3hsZ2JkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5NDg3MTksImV4cCI6MjExMjUyNDcxOX0.XGvwQZZivFnSltp0b0WpaHn0UmXb6T4IcXkRXoiI6xo'
+</script>
 <script type="module">
 // ---------- Config: pon tus credenciales públicas (anon) aquí o en ?url=&key= ----------
 const qs = new URLSearchParams(location.search)

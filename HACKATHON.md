@@ -23,7 +23,7 @@ Fuentes: supabase.com/blog/lw15-hackathon · /lw15-hackathon-winners · /lw12-ha
 - [x] Equipo de 1 a 4 personas, una sola entrega
 - [x] Código hecho durante el evento (librerías externas permitidas)
 - [x] Demo pública: https://eligadielgonzalez.github.io/crowdpulse/
-- [ ] **Proyecto Supabase LIVE:** crearlo y correr `supabase/schema.sql` (2 min)
+- [x] Proyecto Supabase LIVE con el esquema aplicado y RLS verificada
 - [ ] **Video de unos 1 min** (guion abajo); súbelo a YouTube o Loom
 - [ ] **Enviar el formulario oficial** del hackathon vigente (supabase.com/blog/tags/hackathon) antes de la fecha límite
 
